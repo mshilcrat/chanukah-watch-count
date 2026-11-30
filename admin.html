@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Chanukah Watch Count – Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="band">
+  <div class="wrap narrow" id="loginWrap">
+    <h1>Watch Count Admin</h1>
+    <p class="sub">Sign in with your HASC OS login.</p>
+    <form class="panel" id="login" autocomplete="on" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <div class="grp"><label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required></div>
+      <button class="btn" id="go" type="submit">Sign in</button>
+      <div class="msg" id="lmsg" role="status"></div>
+    </form>
+  </div>
+
+  <div class="wrap" id="app" hidden>
+    <div class="head">
+      <h1>Chanukah Watch Count</h1>
+      <div class="who"><span id="me"></span><button class="linkbtn" id="refresh" type="button">Refresh</button><button class="linkbtn" id="out" type="button">Sign out</button></div>
+    </div>
+    <div class="totals">
+      <div class="tot"><div class="k">Staff · Men</div><div class="v" id="tSM">0</div></div>
+      <div class="tot"><div class="k">Staff · Women</div><div class="v" id="tSW">0</div></div>
+      <div class="tot"><div class="k">Individuals · Men</div><div class="v" id="tIM">0</div></div>
+      <div class="tot"><div class="k">Individuals · Women</div><div class="v" id="tIW">0</div></div>
+      <div class="tot all"><div class="k">Watches needed</div><div class="v" id="tAll">0</div></div>
+    </div>
+    <div class="tally" id="tally" aria-hidden="true"></div>
+    <div class="tallyline" id="tallyline"></div>
+
+    <div class="filter" id="filter">
+      <button type="button" data-f="all" aria-pressed="true">All residences</button>
+      <button type="button" data-f="miss" aria-pressed="false">Not reported</button>
+      <button type="button" data-f="done" aria-pressed="false">Reported</button>
+    </div>
+    <div id="list"><div class="state">Loading the counts…</div></div>
+    <p class="who" style="margin-top:12px">If a residence submitted more than once, the newest entry counts.</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(HASC_SUPABASE_URL,HASC_SUPABASE_ANON_KEY,{auth:{storageKey:'chanukah-watch-admin'}});
+const HOMES=HASC_RESIDENCES;
+let latest={};let filter='all';let timer=null;
+
+function fmt(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+
+function render(){
+  let sm=0,sw=0,im=0,iw=0,done=0;
+  HOMES.forEach(h=>{const r=latest[h];if(r){done++;sm+=r.staff_men;sw+=r.staff_women;im+=r.ind_men;iw+=r.ind_women;}});
+  $('tSM').textContent=sm;$('tSW').textContent=sw;$('tIM').textContent=im;$('tIW').textContent=iw;$('tAll').textContent=sm+sw+im+iw;
+  $('tally').innerHTML=HOMES.map(h=>'<i class="'+(latest[h]?'on':'')+'"></i>').join('');
+  $('tallyline').innerHTML='<b>'+done+'</b> of '+HOMES.length+' residences have reported';
+  const rows=HOMES.filter(h=>filter==='all'||(filter==='done')===!!latest[h]);
+  if(!rows.length){$('list').innerHTML='<div class="state">'+(filter==='miss'?'Every residence has reported.':'No residence has reported yet.')+'</div>';return;}
+  const body=rows.map(h=>{const r=latest[h];
+    if(!r)return '<tr class="miss"><td class="res"><span class="dot"></span>'+esc(h)+'</td><td>–</td><td>–</td><td>–</td><td>–</td><td class="hide-s when">Not yet</td></tr>';
+    return '<tr class="ok"><td class="res"><span class="dot"></span>'+esc(h)+'</td><td>'+r.staff_men+'</td><td>'+r.staff_women+'</td><td>'+r.ind_men+'</td><td>'+r.ind_women+'</td><td class="hide-s when">'+esc(fmt(r.created_at))+(r.submitted_by?' · '+esc(r.submitted_by):'')+'</td></tr>';}).join('');
+  $('list').innerHTML='<div class="scroll"><table><thead><tr><th>Residence</th><th>Staff men</th><th>Staff women</th><th>Ind. men</th><th>Ind. women</th><th class="hide-s">Submitted</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>Total</td><td>'+sm+'</td><td>'+sw+'</td><td>'+im+'</td><td>'+iw+'</td><td class="hide-s"></td></tr></tfoot></table></div>';
+}
+
+async function load(){
+  const {data,error}=await sb.from('chanukah_watch_counts').select('residence,staff_men,staff_women,ind_men,ind_women,submitted_by,created_at').order('created_at',{ascending:true}).limit(5000);
+  if(error){$('list').innerHTML='<div class="state">The counts could not be loaded. Press Refresh to try again.</div>';return;}
+  const next={};(data||[]).forEach(r=>{next[r.residence]=r;});
+  latest=next;render();
+}
+
+async function enter(session){
+  const {data:p}=await sb.from('profiles').select('full_name,role').eq('id',session.user.id).maybeSingle();
+  if(!p||p.role!=='admin'){await sb.auth.signOut();showLogin('This page is for HASC OS admins only.');return;}
+  $('me').textContent=p.full_name||session.user.email;
+  $('loginWrap').hidden=true;$('app').hidden=false;
+  await load();
+  clearInterval(timer);timer=setInterval(load,60000);
+}
+function showLogin(msg){clearInterval(timer);$('app').hidden=true;$('loginWrap').hidden=false;$('lmsg').textContent=msg||'';$('lmsg').className='msg bad';}
+
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('email').value.trim(),password=$('pw').value;
+  if(!email||!password){showLogin('Please enter your email and password.');return;}
+  $('go').disabled=true;$('lmsg').textContent='Signing in…';$('lmsg').className='msg ok';
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  $('go').disabled=false;$('pw').value='';
+  if(error||!data.session){showLogin('That email or password did not work.');return;}
+  enter(data.session);
+});
+$('out').addEventListener('click',async()=>{await sb.auth.signOut();showLogin('');});
+$('refresh').addEventListener('click',load);
+$('filter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;[...$('filter').children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render();});
+
+sb.auth.getSession().then(({data})=>{if(data&&data.session)enter(data.session);});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chanukah Watch Count</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="band">
+  <div class="wrap narrow">
+    <h1>Chanukah Watch Count</h1>
+    <p class="sub">Please enter how many men and women, for staff and for Individuals, at your residence, then press Save. If you made a mistake, just submit again with the right numbers.</p>
+
+    <form class="panel" id="form" autocomplete="off" novalidate>
+      <h2>Enter your residence</h2>
+      <label for="res">Residence</label>
+      <select id="res" required><option value="">Choose a residence…</option></select>
+
+      <div class="grp"><div class="gh">Staff</div>
+        <div class="pair">
+          <div><label for="sm">Men</label><input id="sm" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
+          <div><label for="sw">Women</label><input id="sw" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="grp"><div class="gh">Individuals</div>
+        <div class="pair">
+          <div><label for="im">Men</label><input id="im" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
+          <div><label for="iw">Women</label><input id="iw" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="grp">
+        <label for="who">Your name <span class="opt">(optional)</span></label>
+        <input id="who" type="text" maxlength="120" autocomplete="name">
+      </div>
+
+      <button class="btn" id="save" type="submit">Save</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+
+    <div class="panel done" id="done" hidden>
+      <h2>Thank you</h2>
+      <p id="doneText"></p>
+      <button class="btn ghost" id="again" type="button">Enter another residence</button>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sel=$('res');
+HASC_RESIDENCES.forEach(h=>{const o=document.createElement('option');o.value=h;o.textContent=h;sel.appendChild(o);});
+const sb=window.supabase.createClient(HASC_SUPABASE_URL,HASC_SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+function say(t,ok){$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'bad');}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!sel.value){say('Please choose your residence first.',false);sel.focus();return;}
+  const ids=['sm','sw','im','iw'];
+  const vals=ids.map(id=>$(id).value.trim());
+  const bad=vals.findIndex(v=>!/^\d{1,3}$/.test(v));
+  if(bad>=0){say('Please enter a whole number in all four boxes (0 is fine).',false);$(ids[bad]).focus();return;}
+  $('save').disabled=true;say('Saving…',true);
+  const who=$('who').value.trim();
+  const {error}=await sb.from('chanukah_watch_counts').insert({
+    residence:sel.value,
+    staff_men:+vals[0],staff_women:+vals[1],ind_men:+vals[2],ind_women:+vals[3],
+    submitted_by:who||null
+  });
+  $('save').disabled=false;
+  if(error){say('That did not save. Please check your internet connection and try again.',false);return;}
+  $('doneText').textContent='The count for '+sel.value+' has been received.';
+  $('form').hidden=true;$('done').hidden=false;
+});
+
+$('again').addEventListener('click',()=>{
+  ['sm','sw','im','iw'].forEach(id=>$(id).value='');sel.value='';$('msg').textContent='';
+  $('done').hidden=true;$('form').hidden=false;sel.focus();
+});
+}
+</script>
+</body>
+</html>
