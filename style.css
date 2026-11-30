@@ -57,3 +57,32 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 .when{font-size:13px;color:var(--soft);white-space:nowrap}
 .state{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--soft)}
 @media(max-width:600px){.tally{grid-template-columns:repeat(8,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
+.exports{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px}
+.exl{font-size:14px;color:var(--soft);margin-right:2px}
+.xbtn{font:600 14px Archivo,system-ui,sans-serif;border:1px solid var(--blue);background:var(--bg);color:var(--blue);border-radius:8px;padding:8px 16px;min-height:40px;cursor:pointer}
+.xbtn:hover{background:var(--blue);color:#fff}
+.xmsg{font-size:13px;color:var(--soft)}
+.pstamp{display:none}
+@media print{
+  :root{color-scheme:light}
+  body{border-top:0;background:#fff;color:#000}
+  .band{padding:0}
+  .who button,.exports,.filter,.tally,#loginWrap{display:none!important}
+  .totals{grid-template-columns:repeat(5,1fr);gap:6px}
+  .tot{border:1px solid #ccc;background:#fff;padding:6px 8px}
+  .tot .k{font-size:10px}
+  .logo{width:120px;margin-bottom:8px}
+  h1{font-size:26px}
+  .head{margin-bottom:10px}
+  .tallyline{margin:6px 0 10px}
+  tfoot{display:table-row-group}
+  .tot.all{background:#fff;color:#000;border:2px solid #000}
+  .tot.all .k{color:#000}
+  .tot .v{font-size:22px}
+  table{font-size:10px}
+  th,td{padding:1.5px 6px;line-height:1.35}
+  .dot{width:7px;height:7px}
+  tr{break-inside:avoid}
+  .pstamp{display:inline}
+  @page{margin:10mm}
+}
