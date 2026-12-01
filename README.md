@@ -5,3 +5,5 @@
 
 Counts are saved to the HASC OS Supabase table `chanukah_watch_counts`.
 Anyone with the link can add a count; only admins can read them.
+
+This list was created for the 2026 Chanukah year 
