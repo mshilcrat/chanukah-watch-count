@@ -151,12 +151,16 @@ $('xExcel').addEventListener('click',()=>{
 
 $('xWord').addEventListener('click',async()=>{
   if(!window.docx){xsay('Word export is still loading. Please try again in a moment.',true);return;}
-  const D=window.docx,r=report();
+  const D=window.docx;
+  const WH=['Residence','Ind. men','Ind. women','Going staff men','Going staff women','Submitted'];
+  const W=[2700,1000,1100,1250,1350,1960];
+  const t=[0,0,0,0];let sent=0;
+  const wrows=HOMES.map(h=>{const r=latest[h],g=going[h];if(r){t[0]+=r.ind_men;t[1]+=r.ind_women;}if(g){sent++;t[2]+=g.staff_men;t[3]+=g.staff_women;}
+    return [h,r?r.ind_men:'–',r?r.ind_women:'–',g?g.staff_men:'–',g?g.staff_women:'–',g?fmt(g.created_at)+(g.submitted_by?' · '+g.submitted_by:''):'Not yet'];});
   const cell=(text,opt={})=>new D.TableCell({width:{size:opt.w||1800,type:D.WidthType.DXA},shading:opt.fill?{type:D.ShadingType.CLEAR,color:'auto',fill:opt.fill}:undefined,margins:{top:30,bottom:30,left:100,right:100},children:[new D.Paragraph({alignment:opt.right?D.AlignmentType.RIGHT:D.AlignmentType.LEFT,children:[new D.TextRun({text:String(text),bold:!!opt.bold,color:opt.color,size:18,font:'Arial'})]})]});
-  const W=[1860,1050,1050,1050,1050,1050,1050,1200];
-  const header=new D.TableRow({tableHeader:true,children:HEAD.map((h,i)=>cell(h,{w:W[i],bold:true,color:'FFFFFF',fill:'1747A6',right:i>0}))});
-  const body=r.rows.map(row=>new D.TableRow({children:row.map((v,i)=>cell(v,{w:W[i],right:i>0,color:row[1]==='Not reported'?'5A6576':undefined}))}));
-  const total=new D.TableRow({children:['Total'].concat(r.t,['']).map((v,i)=>cell(v,{w:W[i],bold:true,right:i>0,fill:'F3F6FB'}))});
+  const header=new D.TableRow({tableHeader:true,children:WH.map((h,i)=>cell(h,{w:W[i],bold:true,color:'FFFFFF',fill:'1747A6',right:i>0}))});
+  const body=wrows.map(row=>new D.TableRow({children:row.map((v,i)=>cell(v,{w:W[i],right:i>0,color:row[5]==='Not yet'?'5A6576':undefined}))}));
+  const total=new D.TableRow({children:['Total'].concat(t,['']).map((v,i)=>cell(v,{w:W[i],bold:true,right:i>0,fill:'F3F6FB'}))});
   let logo=null;
   try{const res=await fetch('hasc-logo.png');if(res.ok)logo=new Uint8Array(await res.arrayBuffer());}catch(_){}
   const kids=[];
@@ -164,7 +168,7 @@ $('xWord').addEventListener('click',async()=>{
   kids.push(
     new D.Paragraph({spacing:{after:80},children:[new D.TextRun({text:'Chanukah Watch Count',bold:true,size:40,font:'Arial'})]}),
     new D.Paragraph({spacing:{after:60},children:[new D.TextRun({text:'Generated '+stamp(),size:20,color:'5A6576',font:'Arial'})]}),
-    new D.Paragraph({spacing:{after:240},children:[new D.TextRun({text:r.done+' of '+HOMES.length+' residences reported  ·  Watches needed: '+r.all,size:22,bold:true,font:'Arial'})]}),
+    new D.Paragraph({spacing:{after:240},children:[new D.TextRun({text:sent+' of '+HOMES.length+' residences have sent the staff going count  ·  Going staff total: '+(t[2]+t[3]),size:22,bold:true,font:'Arial'})]}),
     new D.Table({width:{size:9360,type:D.WidthType.DXA},columnWidths:W,rows:[header].concat(body,[total])}),
     new D.Paragraph({spacing:{before:200},children:[new D.TextRun({text:'If a residence submitted more than once, the newest entry counts.',size:18,color:'5A6576',font:'Arial'})]})
   );
