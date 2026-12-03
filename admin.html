@@ -88,9 +88,9 @@ function render(){
   if(!rows.length){$('list').innerHTML='<div class="state">'+(filter==='miss'?'Every residence has reported.':'No residence has reported yet.')+'</div>';return;}
   const gc=h=>{const g=going[h];return g?'<td>'+g.staff_men+'</td><td>'+g.staff_women+'</td><td class="hide-s when">'+esc(fmt(g.created_at))+(g.submitted_by?' · '+esc(g.submitted_by):'')+'</td>':'<td>–</td><td>–</td><td class="hide-s when">Not yet</td>';};
   const body=rows.map(h=>{const r=latest[h];
-    if(!r)return '<tr class="miss"><td class="res"><span class="dot"></span>'+esc(h)+'</td><td>–</td><td>–</td><td>–</td><td>–</td>'+gc(h)+'</tr>';
-    return '<tr class="ok"><td class="res"><span class="dot"></span>'+esc(h)+'</td><td>'+r.staff_men+'</td><td>'+r.staff_women+'</td><td>'+r.ind_men+'</td><td>'+r.ind_women+'</td>'+gc(h)+'</tr>';}).join('');
-  $('list').innerHTML='<div class="scroll"><table><thead><tr><th>Residence</th><th>Staff men</th><th>Staff women</th><th>Ind. men</th><th>Ind. women</th><th>Going staff men</th><th>Going staff women</th><th class="hide-s">Submitted</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>Total</td><td>'+sm+'</td><td>'+sw+'</td><td>'+im+'</td><td>'+iw+'</td><td>'+gm+'</td><td>'+gw+'</td><td class="hide-s"></td></tr></tfoot></table></div>';
+    if(!r)return '<tr class="miss"><td class="res"><span class="dot"></span>'+esc(h)+'</td><td>–</td><td>–</td>'+gc(h)+'</tr>';
+    return '<tr class="ok"><td class="res"><span class="dot"></span>'+esc(h)+'</td><td>'+r.ind_men+'</td><td>'+r.ind_women+'</td>'+gc(h)+'</tr>';}).join('');
+  $('list').innerHTML='<div class="scroll"><table><thead><tr><th>Residence</th><th>Ind. men</th><th>Ind. women</th><th>Going staff men</th><th>Going staff women</th><th class="hide-s">Submitted</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>Total</td><td>'+im+'</td><td>'+iw+'</td><td>'+gm+'</td><td>'+gw+'</td><td class="hide-s"></td></tr></tfoot></table></div>';
 }
 
 async function load(){
