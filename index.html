@@ -13,23 +13,17 @@
   <div class="wrap narrow">
     <img class="logo" src="hasc-logo.png" alt="HASC Center" width="160" height="40">
     <h1>Chanukah Watch Count</h1>
-    <p class="sub">Please enter how many men and women, for staff and for Individuals, at your residence, then press Save. If you made a mistake, just submit again with the right numbers.</p>
+    <p class="sub">Please enter how many staff men and staff women are going to the party with the Individuals from your residence, then press Save. If you made a mistake, just submit again with the right numbers.</p>
 
     <form class="panel" id="form" autocomplete="off" novalidate>
       <h2>Enter your residence</h2>
       <label for="res">Residence</label>
       <select id="res" required><option value="">Choose a residence…</option></select>
 
-      <div class="grp"><div class="gh">Staff</div>
+      <div class="grp"><div class="gh">Staff going to the party</div>
         <div class="pair">
           <div><label for="sm">Men</label><input id="sm" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
           <div><label for="sw">Women</label><input id="sw" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
-        </div>
-      </div>
-      <div class="grp"><div class="gh">Individuals</div>
-        <div class="pair">
-          <div><label for="im">Men</label><input id="im" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
-          <div><label for="iw">Women</label><input id="iw" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
         </div>
       </div>
       <div class="grp">
@@ -62,15 +56,15 @@ function say(t,ok){$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'ba
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!sel.value){say('Please choose your residence first.',false);sel.focus();return;}
-  const ids=['sm','sw','im','iw'];
+  const ids=['sm','sw'];
   const vals=ids.map(id=>$(id).value.trim());
   const bad=vals.findIndex(v=>!/^\d{1,3}$/.test(v));
-  if(bad>=0){say('Please enter a whole number in all four boxes (0 is fine).',false);$(ids[bad]).focus();return;}
+  if(bad>=0){say('Please enter a whole number in both boxes (0 is fine).',false);$(ids[bad]).focus();return;}
   $('save').disabled=true;say('Saving…',true);
   const who=$('who').value.trim();
-  const {error}=await sb.from('chanukah_watch_counts').insert({
+  const {error}=await sb.from('chanukah_going_staff').insert({
     residence:sel.value,
-    staff_men:+vals[0],staff_women:+vals[1],ind_men:+vals[2],ind_women:+vals[3],
+    staff_men:+vals[0],staff_women:+vals[1],
     submitted_by:who||null
   });
   $('save').disabled=false;
@@ -80,7 +74,7 @@ $('form').addEventListener('submit',async e=>{
 });
 
 $('again').addEventListener('click',()=>{
-  ['sm','sw','im','iw'].forEach(id=>$(id).value='');sel.value='';$('msg').textContent='';
+  ['sm','sw'].forEach(id=>$(id).value='');sel.value='';$('msg').textContent='';
   $('done').hidden=true;$('form').hidden=false;sel.focus();
 });
 }
