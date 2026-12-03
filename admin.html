@@ -38,8 +38,12 @@
       <div class="tot"><div class="k">Individuals · Women</div><div class="v" id="tIW">0</div></div>
       <div class="tot all"><div class="k">Watches needed</div><div class="v" id="tAll">0</div></div>
     </div>
-    <div class="tally" id="tally" aria-hidden="true"></div>
-    <div class="tallyline" id="tallyline"></div>
+    <div class="totals" style="margin-top:12px">
+      <div class="tot"><div class="k">Going staff · Men</div><div class="v" id="tGM">0</div></div>
+      <div class="tot"><div class="k">Going staff · Women</div><div class="v" id="tGW">0</div></div>
+      <div class="tot all"><div class="k">Going staff total</div><div class="v" id="tGAll">0</div></div>
+    </div>
+    <div class="tallyline" id="goingline"></div>
 
     <div class="exports">
       <span class="exl">Download:</span>
@@ -78,8 +82,8 @@ function render(){
   HOMES.forEach(h=>{const g=going[h];if(g){gm+=g.staff_men;gw+=g.staff_women;}});
   HOMES.forEach(h=>{const r=latest[h];if(r){done++;sm+=r.staff_men;sw+=r.staff_women;im+=r.ind_men;iw+=r.ind_women;}});
   $('tSM').textContent=sm;$('tSW').textContent=sw;$('tIM').textContent=im;$('tIW').textContent=iw;$('tAll').textContent=sm+sw+im+iw;
-  $('tally').innerHTML=HOMES.map(h=>'<i class="'+(latest[h]?'on':'')+'"></i>').join('');
-  $('tallyline').innerHTML='<b>'+done+'</b> of '+HOMES.length+' residences have reported';
+  $('tGM').textContent=gm;$('tGW').textContent=gw;$('tGAll').textContent=gm+gw;
+  $('goingline').innerHTML='<b>'+HOMES.filter(h=>going[h]).length+'</b> of '+HOMES.length+' residences have sent the staff going count';
   const rows=HOMES.filter(h=>filter==='all'||(filter==='done')===!!latest[h]);
   if(!rows.length){$('list').innerHTML='<div class="state">'+(filter==='miss'?'Every residence has reported.':'No residence has reported yet.')+'</div>';return;}
   const gc=h=>{const g=going[h];return g?'<td>'+g.staff_men+'</td><td>'+g.staff_women+'</td>':'<td>–</td><td>–</td>';};
